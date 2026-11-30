@@ -7,7 +7,7 @@ labels:
 kubernetes:
   version: v1.37.1
 talos:
-  version: v1.14.5
+  version: v1.14.7
 patches:
   - name: cni
     file: patches/cni.yml
