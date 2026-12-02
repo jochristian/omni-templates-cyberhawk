@@ -65,7 +65,8 @@ spec:
           resources:
             requests:
               cpu: 25m
-              memory: 256Mi
+              # Measured 10d peak 450Mi; below that the pod is first in line for eviction.
+              memory: 512Mi
             limits:
               # Chromium is the memory consumer here and it is bursty.
               memory: 1Gi

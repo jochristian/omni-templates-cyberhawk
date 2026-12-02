@@ -67,9 +67,11 @@ spec:
   # connections the pod was already using 281Mi of the old 1Gi limit — doubling
   # the ceiling without doubling the limit risks OOMKilling the only instance,
   # which is a worse failure than the connection errors this is fixing.
+  # Requests sized from use (2026-11-22..12-02 peak 124Mi / 19m), kept above the
+  # 281Mi seen at 94 connections; the 2Gi limit stays the OOM guard.
   resources:
     requests:
-      memory: 1Gi
-      cpu: 200m
+      memory: 384Mi
+      cpu: 50m
     limits:
       memory: 2Gi
