@@ -45,7 +45,6 @@ spec:
                 - monitoring
                 - netbox
                 - newt
-                - openbao
                 - patchmon
                 - portfolio
                 - production
@@ -62,7 +61,6 @@ spec:
               - karakeep
               - netbox
               - newt
-              - openbao
               - patchmon
               - production
         message: "An image tag is required."
@@ -88,7 +86,6 @@ spec:
                 - monitoring
                 - netbox
                 - newt
-                - openbao
                 - patchmon
                 - portfolio
                 - production
@@ -105,7 +102,6 @@ spec:
               - karakeep
               - netbox
               - newt
-              - openbao
               - patchmon
               - production
         message: "Using a mutable image tag e.g. 'latest' is not allowed."

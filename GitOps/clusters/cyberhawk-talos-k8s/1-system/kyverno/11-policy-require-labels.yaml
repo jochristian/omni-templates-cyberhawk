@@ -46,7 +46,6 @@ spec:
                 - monitoring
                 - netbox
                 - newt
-                - openbao
                 - patchmon
                 - portfolio
                 - production
@@ -63,7 +62,6 @@ spec:
               - karakeep
               - netbox
               - newt
-              - openbao
               - patchmon
               - production
         message: "The label app.kubernetes.io/name is required."

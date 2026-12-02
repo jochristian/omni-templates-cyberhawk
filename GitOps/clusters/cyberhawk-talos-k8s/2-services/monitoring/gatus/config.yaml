@@ -77,15 +77,6 @@ endpoints:
     interval: 120s
     conditions: ["[STATUS] == any(200, 301, 302)"]
 
-  # ---- Security ----
-  # TCP only: OpenBao may serve TLS internally and we don't want a false 'down'
-  # from a scheme/cert mismatch. Swap to https /v1/sys/health later for seal state.
-  - name: openbao
-    group: "cyberhawk-talos-k8s (cluster)"
-    url: "tcp://openbao.openbao.svc.cluster.local:8200"
-    interval: 60s
-    conditions: ["[CONNECTED] == true"]
-
   # ---- Nodes (site kept in the name) ----
   - name: ctrl-00 kubelet (blix)
     group: "cyberhawk-talos-k8s (cluster)"

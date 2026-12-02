@@ -45,7 +45,6 @@ spec:
                 - monitoring
                 - netbox
                 - newt
-                - openbao
                 - patchmon
                 - portfolio
                 - production

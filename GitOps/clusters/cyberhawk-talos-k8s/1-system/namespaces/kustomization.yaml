@@ -14,7 +14,6 @@ resources:
   - paperless.yaml
   - gramps.yaml
 #  - portfolio.yaml
-  - openbao.yaml
   - tracearr.yaml
   - tetragon.yaml
   - keda.yaml
