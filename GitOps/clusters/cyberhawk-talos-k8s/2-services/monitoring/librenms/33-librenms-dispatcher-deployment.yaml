@@ -42,12 +42,13 @@ spec:
           securityContext:
             capabilities:
               add: [NET_ADMIN, NET_RAW]
+          # Poller bursts hit 903Mi and were OOMKilled at the old 1Gi limit (2026-11/12).
           resources:
             requests:
               cpu: 100m
-              memory: 512Mi
-            limits:
               memory: 1Gi
+            limits:
+              memory: 2Gi
           volumeMounts:
             - name: data
               mountPath: /data

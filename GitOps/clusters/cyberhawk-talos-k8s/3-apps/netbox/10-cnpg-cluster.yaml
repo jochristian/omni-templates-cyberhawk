@@ -35,9 +35,10 @@ spec:
                 operator: In
                 values:
                   - blix
+  # Sized from use: 10d peak 100Mi / 19m (2026-12-02).
   resources:
     requests:
-      memory: 512Mi
-      cpu: 200m
+      memory: 256Mi
+      cpu: 50m
     limits:
       memory: 1Gi
