@@ -14,3 +14,10 @@ talos-audit-*.md
 # (correspondents.example.yaml is placeholders and IS tracked.)
 docs/paperless/correspondents.yaml
 paperless-seed/
+
+# age private key (decrypts every *.sops.yaml) - README/CLAUDE.md `cat keys.txt` runs from here.
+keys.txt
+*.agekey
+# Local agent state
+.claude/
+.superpowers/
