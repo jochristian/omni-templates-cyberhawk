@@ -57,6 +57,12 @@
       "automergeType": "branch"
     },
     {
+      "description": "Hold the kyverno chart below 3.10. Chart 3.10 (Kyverno 1.20) no longer enforces kyverno.io/v1 ClusterPolicy and its pre-upgrade check job fails the Argo sync while any exist; the 3.10.0 bump sat failed from 2026-11-15 to 2026-12-02. Lift this after moving 1-system/kyverno/10-13 to ValidatingPolicy.",
+      "matchPackageNames": ["kyverno"],
+      "matchDatasources": ["helm"],
+      "allowedVersions": "<3.10.0"
+    },
+    {
       "description": "GeoPulse frontend and backend must run the same version (upstream requirement); separate PRs left the 1.x UI talking to the 2.0 backend for a few minutes on 2026-10-19 and broke login.",
       "matchPackageNames": ["tess1o/geopulse-backend", "tess1o/geopulse-ui"],
       "groupName": "geopulse"

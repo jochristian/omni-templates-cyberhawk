@@ -78,6 +78,9 @@ spec:
     - fromEndpoints:
         - matchLabels:
             app: geopulse-backend
+        - matchLabels:
+            # nightly pg_dump CronJob (61-backup-cronjob.yaml)
+            app: geopulse-db-dump
       toPorts:
         - ports:
             - port: "5432"

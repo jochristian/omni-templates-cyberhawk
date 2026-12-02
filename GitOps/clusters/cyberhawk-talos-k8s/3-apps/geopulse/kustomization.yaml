@@ -4,6 +4,10 @@ namespace: geopulse
 
 generators:
   - 01-keys-secret.yaml
+  - 62-volsync-secret.yaml
+
+components:
+  - ../../base/volsync-backup
 
 resources:
   - 02-configmap.yaml
@@ -14,14 +18,37 @@ resources:
   - 31-frontend-service.yaml
   - 40-httproute.yaml
   - 50-networkpolicies.yaml
+  - 60-backup-pvc.yaml
+  - 61-backup-cronjob.yaml
 
 images:
   - name: tess1o/geopulse-backend
     newTag: "2.4.0-jvm" # renovate: docker=tess1o/geopulse-backend
   - name: tess1o/geopulse-ui
     newTag: "2.4.0" # renovate: docker=tess1o/geopulse-ui
+  # pg_dump image for 61-backup-cronjob.yaml; keep on the Cluster's imageName tag.
+  - name: ghcr.io/cloudnative-pg/postgis
+    newTag: "17-3.5" # renovate: docker=ghcr.io/cloudnative-pg/postgis
 
 labels:
   - includeSelectors: true
     pairs:
       app.kubernetes.io/name: geopulse
+
+patches:
+  - target:
+      kind: ReplicationSource
+      name: backup-placeholder
+    patch: |-
+      - op: replace
+        path: /metadata/name
+        value: geopulse-backup
+      - op: replace
+        path: /spec/sourcePVC
+        value: geopulse-backup
+      - op: replace
+        path: /spec/restic/repository
+        value: s3-backup-hetzner-geopulse
+      - op: replace
+        path: /spec/trigger/schedule
+        value: "30 6 * * *"
