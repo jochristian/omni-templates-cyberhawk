@@ -23,9 +23,9 @@ resources:
 
 images:
   - name: tess1o/geopulse-backend
-    newTag: "2.4.0-jvm" # renovate: docker=tess1o/geopulse-backend
+    newTag: "2.5.1-jvm" # renovate: docker=tess1o/geopulse-backend
   - name: tess1o/geopulse-ui
-    newTag: "2.4.0" # renovate: docker=tess1o/geopulse-ui
+    newTag: "2.5.1" # renovate: docker=tess1o/geopulse-ui
   # pg_dump image for 61-backup-cronjob.yaml; keep on the Cluster's imageName tag.
   - name: ghcr.io/cloudnative-pg/postgis
     newTag: "17-3.5" # renovate: docker=ghcr.io/cloudnative-pg/postgis
