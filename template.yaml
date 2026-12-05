@@ -5,7 +5,7 @@ labels:
   cni: none
   kubespan: true
 kubernetes:
-  version: v1.37.1
+  version: v1.37.3
 talos:
   version: v1.14.7
 patches:
@@ -25,7 +25,6 @@ features:
 
 systemExtensions:
   - siderolabs/qemu-guest-agent
-  - siderolabs/i915-ucode
   - siderolabs/intel-ucode
   - siderolabs/iscsi-tools
   - siderolabs/gvisor
