@@ -5,9 +5,9 @@ labels:
   cni: none
   kubespan: true
 kubernetes:
-  version: v1.37.3
+  version: v1.37.4
 talos:
-  version: v1.14.7
+  version: v1.14.8
 patches:
   - name: cni
     file: patches/cni.yml
