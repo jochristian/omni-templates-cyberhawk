@@ -45,6 +45,13 @@ helmCharts:
         nodeSelector:
           topology.kubernetes.io/zone: blix
 
+      # iSCSI volumes are blix-only (link blips flip ext4 to emergency_ro). The driver
+      # reports no topology, so workloads still need their own blix nodeSelector; this
+      # makes a pod placed at lørenskog fail to mount instead of using iSCSI over the WAN.
+      node:
+        nodeSelector:
+          topology.kubernetes.io/zone: blix
+
 # The chart mounts host /etc/iscsi with type Directory. Talos 1.10+ has no /etc/iscsi
 # (iscsi-tools uses /var/iscsi), so the node pod would never start. iscsiadm itself runs
 # on the host through the chart's nsenter shim; this mount only has to exist.
