@@ -1,0 +1,75 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: kube-system
+
+# Official iXsystems CSI driver (WebSocket API, TrueNAS 25.10+). Runs beside
+# democratic-csi under its own driver name and StorageClass; existing democratic-csi
+# volumes are not adopted and move over app by app with VolSync.
+
+generators:
+  - secret-generator.yaml
+
+helmCharts:
+  - name: truenas-csi
+    repo: https://raw.githubusercontent.com/truenas/truenas-csi/master/charts
+    version: 1.4.0
+    releaseName: truenas-csi
+    namespace: kube-system
+    valuesInline:
+      truenas:
+        url: wss://192.168.141.150
+        defaultPool: default
+        iscsiPortal: "192.168.141.150:3260"
+        # TrueNAS's self-signed certificate (democratic-csi runs allowInsecure too)
+        insecureSkipTLS: true
+        # Secret is managed by KSOPS — chart must not create its own
+        existingSecret: truenas-csi-api-key
+        existingSecretKey: api-key
+
+      storageClasses:
+        - name: truenas-iscsi
+          isDefault: false
+          reclaimPolicy: Retain          # Retain on PVC delete — safe default for DB storage
+          volumeBindingMode: Immediate
+          allowVolumeExpansion: true
+          parameters:
+            protocol: iscsi
+            datasetPath: k8s/truenas-csi
+            # Same zvol shape as democratic-csi-iscsi (zvolBlocksize 16K, no reservation)
+            volblocksize: 16K
+            sparse: "true"
+
+      # Same reason as democratic-csi: leader-elected sidecars exit on lost leadership,
+      # so keep the controller off the inter-site link. The node DaemonSet runs everywhere.
+      controller:
+        nodeSelector:
+          topology.kubernetes.io/zone: blix
+
+# The chart mounts host /etc/iscsi with type Directory. Talos 1.10+ has no /etc/iscsi
+# (iscsi-tools uses /var/iscsi), so the node pod would never start. iscsiadm itself runs
+# on the host through the chart's nsenter shim; this mount only has to exist.
+# The chart has no node.affinity value, so the iscsi-tools affinity goes here too.
+patches:
+  - target:
+      kind: DaemonSet
+      name: truenas-csi-node
+    patch: |-
+      apiVersion: apps/v1
+      kind: DaemonSet
+      metadata:
+        name: truenas-csi-node
+      spec:
+        template:
+          spec:
+            affinity:
+              nodeAffinity:
+                requiredDuringSchedulingIgnoredDuringExecution:
+                  nodeSelectorTerms:
+                    - matchExpressions:
+                        - key: extensions.talos.dev/iscsi-tools
+                          operator: Exists
+            volumes:
+              - name: iscsi-dir
+                hostPath:
+                  path: /var/iscsi
+                  type: ""
