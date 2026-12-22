@@ -19,7 +19,7 @@ images:
     newTag: "43.288.0" # renovate: docker=renovate/renovate
   # Forgejo run only (nix preinstalled); the kustomize manager bumps it like the line above.
   - name: ghcr.io/renovatebot/renovate
-    newTag: "45.35.2-full"
+    newTag: "45.47.3-full"
 
 labels:
   - includeSelectors: true
