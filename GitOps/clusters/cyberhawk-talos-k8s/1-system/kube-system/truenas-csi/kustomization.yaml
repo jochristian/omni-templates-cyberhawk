@@ -40,8 +40,15 @@ helmCharts:
             sparse: "true"
 
       # Same reason as democratic-csi: leader-elected sidecars exit on lost leadership,
-      # so keep the controller off the inter-site link. The node DaemonSet runs everywhere.
+      # so keep the controller off the inter-site link.
       controller:
+        nodeSelector:
+          topology.kubernetes.io/zone: blix
+
+      # iSCSI volumes are blix-only (link blips flip ext4 to emergency_ro). The driver
+      # reports no topology, so workloads still need their own blix nodeSelector; this
+      # makes a pod placed at lørenskog fail to mount instead of using iSCSI over the WAN.
+      node:
         nodeSelector:
           topology.kubernetes.io/zone: blix
 
