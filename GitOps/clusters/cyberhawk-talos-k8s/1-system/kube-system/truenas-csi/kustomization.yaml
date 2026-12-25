@@ -40,7 +40,7 @@ helmCharts:
             sparse: "true"
 
       # Same reason as democratic-csi: leader-elected sidecars exit on lost leadership,
-      # so keep the controller off the inter-site link. The node DaemonSet runs everywhere.
+      # so keep the controller off the inter-site link.
       controller:
         nodeSelector:
           topology.kubernetes.io/zone: blix
@@ -52,6 +52,51 @@ helmCharts:
         nodeSelector:
           topology.kubernetes.io/zone: blix
 
+  # Second appliance at lørenskog. Own driver name, object prefix and API key, so it
+  # runs beside the blix release. The driver reports no topology: a PVC on
+  # truenas-iscsi-lorenskog must be used by pods pinned to zone lorenskog, or block
+  # I/O crosses the inter-site link (emergency_ro on a blip).
+  - name: truenas-csi
+    repo: https://raw.githubusercontent.com/truenas/truenas-csi/master/charts
+    version: 1.4.0
+    releaseName: truenas-csi-lorenskog
+    namespace: kube-system
+    valuesInline:
+      driverName: lorenskog.csi.truenas.io
+      fullnameOverride: truenas-csi-lorenskog
+      truenas:
+        url: wss://192.168.150.41
+        defaultPool: fast
+        # Portal on the lørenskog node network (directly connected, no gateway); the API
+        # stays on 192.168.150.41 because the controller calls it from blix. Lørenskog
+        # nodes must only use .155.20 and everything else only .150.41: TrueNAS has one
+        # default route (via .150), so crossing them makes the replies asymmetric.
+        iscsiPortal: "192.168.155.20:3260"
+        insecureSkipTLS: true
+        existingSecret: truenas-csi-lorenskog-api-key
+        existingSecretKey: api-key
+
+      storageClasses:
+        - name: truenas-iscsi-lorenskog
+          isDefault: false
+          reclaimPolicy: Retain
+          volumeBindingMode: Immediate
+          allowVolumeExpansion: true
+          parameters:
+            protocol: iscsi
+            datasetPath: k8s/truenas-csi
+            volblocksize: 16K
+            sparse: "true"
+
+      controller:
+        nodeSelector:
+          topology.kubernetes.io/zone: blix
+      # Mount only at lørenskog: a blix pod on this class then fails to attach
+      # instead of silently running iSCSI over the inter-site link.
+      node:
+        nodeSelector:
+          topology.kubernetes.io/zone: lorenskog
+
 # The chart mounts host /etc/iscsi with type Directory. Talos 1.10+ has no /etc/iscsi
 # (iscsi-tools uses /var/iscsi), so the node pod would never start. iscsiadm itself runs
 # on the host through the chart's nsenter shim; this mount only has to exist.
@@ -59,12 +104,12 @@ helmCharts:
 patches:
   - target:
       kind: DaemonSet
-      name: truenas-csi-node
+      name: truenas-csi(-lorenskog)?-node
     patch: |-
       apiVersion: apps/v1
       kind: DaemonSet
       metadata:
-        name: truenas-csi-node
+        name: unused
       spec:
         template:
           spec:
