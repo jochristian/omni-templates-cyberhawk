@@ -65,12 +65,13 @@ helmCharts:
       driverName: lorenskog.csi.truenas.io
       fullnameOverride: truenas-csi-lorenskog
       truenas:
-        url: wss://192.168.150.41
+        # Controller AND node plugin call the API, so every client of this appliance
+        # sits at lørenskog and uses .155.20 (node network, directly connected). TrueNAS
+        # has one default route (via .150): a lørenskog node calling .150.41 gets its
+        # replies straight out of .155.20 and the handshake times out (seen 2026-12-25).
+        # .150.41 is for the UI/SSH from elsewhere only.
+        url: wss://192.168.155.20
         defaultPool: fast
-        # Portal on the lørenskog node network (directly connected, no gateway); the API
-        # stays on 192.168.150.41 because the controller calls it from blix. Lørenskog
-        # nodes must only use .155.20 and everything else only .150.41: TrueNAS has one
-        # default route (via .150), so crossing them makes the replies asymmetric.
         iscsiPortal: "192.168.155.20:3260"
         insecureSkipTLS: true
         existingSecret: truenas-csi-lorenskog-api-key
@@ -88,9 +89,12 @@ helmCharts:
             volblocksize: 16K
             sparse: "true"
 
+      # At lørenskog, unlike the blix controllers: from blix, .155.20 replies would be
+      # asymmetric. Lease renewals cross the link, so blips restart it (harmless: it only
+      # provisions and attaches).
       controller:
         nodeSelector:
-          topology.kubernetes.io/zone: blix
+          topology.kubernetes.io/zone: lorenskog
       # Mount only at lørenskog: a blix pod on this class then fails to attach
       # instead of silently running iSCSI over the inter-site link.
       node:
