@@ -98,7 +98,7 @@ patches:
   - name: monitoring
     file: patches/monitoring.yaml
   # Built as modules in Talos and not autoloaded, and containers can't load them. CI netns tests on this node
-  # need GRE, ip6gre and VRF.
+  # need GRE, ip6gre, VRF and ifb.
   - name: kernel-modules-ci
     inline:
       machine:
@@ -107,6 +107,7 @@ patches:
             - name: ip_gre
             - name: ip6_gre
             - name: vrf
+            - name: ifb
 ---
 kind: Workers
 name: blix-static-workers
