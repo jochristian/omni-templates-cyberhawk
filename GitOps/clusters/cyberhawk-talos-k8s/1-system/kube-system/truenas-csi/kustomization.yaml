@@ -12,7 +12,7 @@ generators:
 helmCharts:
   - name: truenas-csi
     repo: https://raw.githubusercontent.com/truenas/truenas-csi/master/charts
-    version: 1.4.0
+    version: 1.5.0
     releaseName: truenas-csi
     namespace: kube-system
     valuesInline:
@@ -58,7 +58,7 @@ helmCharts:
   # I/O crosses the inter-site link (emergency_ro on a blip).
   - name: truenas-csi
     repo: https://raw.githubusercontent.com/truenas/truenas-csi/master/charts
-    version: 1.4.0
+    version: 1.5.0
     releaseName: truenas-csi-lorenskog
     namespace: kube-system
     valuesInline:
